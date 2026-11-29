@@ -368,6 +368,18 @@ function buildThroneHall(){
   }
 }
 let insideCastle=false;
+const royalGems=[[-3.4,2.1],[3.4,.1],[-3.4,-3.3]];
+let royalTaken=new Set();try{royalTaken=new Set(JSON.parse(localStorage.getItem('lila-royal-gems')||'[]').filter(i=>Number.isInteger(i)&&i>=0&&i<3))}catch{}
+const queenModel=model(()=>resident(false,'#8e66bb','#e5b997','#685244'));
+let metQueen=false;
+function royalQuest(){
+  if(!metQueen&&Math.hypot(player.x-3.5,player.z+3.8)<2){metQueen=true;tell(royalTaken.size===3?'👑 Merci Lila, tu as retrouvé mes bijoux !':'👑 Retrouve les trois bijoux du château !');beep(659)}
+  royalGems.forEach(([x,z],i)=>{if(royalTaken.has(i)||Math.hypot(x-player.x,z-player.z)>1.05)return;royalTaken.add(i);try{localStorage.setItem('lila-royal-gems',JSON.stringify([...royalTaken]))}catch{}label();tell(royalTaken.size===3?'👑 Bravo Lila ! Les trois bijoux sont retrouvés !':'💎 Un bijou retrouvé ! '+royalTaken.size+' / 3');beep(660);beep(880,.12);if(royalTaken.size===3)beep(1046,.24)})
+}
+function drawRoyalQuest(){
+  place(queenModel,3.5,0,-3.8,Math.atan2(player.x-3.5,player.z+3.8),1.22);
+  for(const [i,[x,z]] of royalGems.entries()){if(royalTaken.has(i))continue;origin=[x,.65+.12*Math.sin(t*3+i),z];angle=t*1.6;gem(0,0,0,.32,.55,['#e85e9e','#72c9e8','#a986e2'][i]);origin=[0,0,0];angle=0}
+}
 function crossDoor(entering){
   insideCastle=entering;
   player.x=0;player.z=entering?4.10:-12.25;
@@ -376,7 +388,7 @@ function crossDoor(entering){
   canvas.style.filter='';
   clockPhase=-1;
   clearInput();moving=false;label();
-  tell(entering?'👑 La salle du trône !':'🌼 Le jardin du château');
+  tell(entering?'👑 Retrouve les trois bijoux du château !':'🌼 Le jardin du château');
   beep(entering?523:659);beep(entering?784:523,.12);
 }
 function hallPass(x,z){
@@ -408,7 +420,7 @@ let taken=new Set();try{taken=new Set(JSON.parse(localStorage.getItem('lila-star
 const player={x:0,z:11,y:0,vy:0,angle:Math.PI},keys=new Set();let mode='intro',t=0,last=0,moving=false,joy=[0,0],finger=null,sound=true,audio,noticeUntil=0,camX=0,camZ=11;
 function beep(freq,delay=0){if(!sound||!audio)return;const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+delay;o.frequency.value=freq;g.gain.setValueAtTime(.09,s);g.gain.exponentialRampToValueAtTime(.001,s+.24);o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.25)}
 function audioOn(){try{audio??=new AudioContext();audio.resume().catch(()=>{})}catch{}}
-function label(){ $('#info').textContent=insideCastle?'Salle du trône':taken.size+' / 10 étoiles' }
+function label(){ $('#info').textContent=insideCastle?'Château · 💎 '+royalTaken.size+' / 3':taken.size+' / 10 étoiles' }
 function tell(msg){$('#notice').textContent=msg;$('#notice').hidden=false;noticeUntil=t+3.3}
 function clearInput(){keys.clear();joy=[0,0];finger=null;$('#knob').style.transform='translate(-50%,-50%)'}
 function pause(){if(mode!=='play')return;clearInput();mode='pause';$('h1').innerHTML='Petite <i>pause</i>';$('#caption').textContent='Ton royaume t’attend.';$('#action').textContent='▶ Continuer';$('#panel').hidden=false;$('footer').hidden=true;$('#pause').hidden=true}
@@ -425,7 +437,7 @@ if(!insideCastle&&dz<0&&Math.abs(player.x)<.94&&player.z< -13.52){crossDoor(true
 if(insideCastle&&dz>0&&Math.abs(player.x)<1.20&&player.z>5.73){crossDoor(false);return}
 if(!insideCastle){
 locations.forEach(([x,z],i)=>{if(taken.has(i)||Math.hypot(x-player.x,z-player.z)>1.05)return;taken.add(i);try{localStorage.setItem('lila-stars-3d',JSON.stringify([...taken]))}catch{}label();beep(660);beep(880,.1);if(taken.size===10){tell('Bravo Lila ! Les dix étoiles brillent !');beep(1046,.2)}});
-activities(dt);greet();}
+activities(dt);greet();}else royalQuest();
 const follow=1-Math.exp(-7*dt);camX+=(player.x-camX)*follow;camZ+=(player.z-camZ)*follow}
 function princess(){origin=[player.x,player.y+(moving&&mode==='play'?.045*Math.abs(Math.sin(t*10)):0),player.z];angle=player.angle;
 const satin='#eea5ba',gold='#ffdc94',hair='#513637',ruby='#ca487b';
@@ -465,6 +477,6 @@ function drawStars(){locations.forEach(([x,z],i)=>{if(taken.has(i))return;origin
 function draw(buffer,count){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(color,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,count)}
 function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;if(mode!=='pause')t+=dt;if(mode==='play')update(dt);if(t>noticeUntil)$('#notice').hidden=true;const dpr=Math.min(devicePixelRatio||1,1.6),w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}if(gl){gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
 const intro=mode==='intro',eye=intro?[4+Math.sin(t*.1)*1.6,9,24]:[camX,6.2,camZ+8.6],target=intro?[0,1,-7]:[camX,1,camZ-1.5],v=eye.map((n,i)=>n-target[i]),back=v.map(n=>n/Math.hypot(...v)),len=Math.hypot(back[0],back[2]),side=[back[2]/len,0,-back[0]/len],up=[-back[1]*back[0]/len,len,-back[1]*back[2]/len];if(gl){for(const [k,a] of Object.entries({eye,back,side,up}))gl.uniform3fv(u[k],a);gl.uniform2f(u.lens,1.66*h/w,1.66);draw(insideCastle?hallBuffer:landscape,insideCastle?hallCount:worldCount)}
-mesh=[];tube(player.x,.07,player.z,.47,.47,.007,'#789f7c',12,.72);princess();if(!insideCastle){drawStars();drawLife(t);renderActivities();}if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,actors);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.DYNAMIC_DRAW);draw(actors,mesh.length/6)}else paint((insideCastle?hallFaces:staticFaces).concat(faces(mesh)),eye,side,up,back,w,h);requestAnimationFrame(frame)}requestAnimationFrame(frame)
+mesh=[];tube(player.x,.07,player.z,.47,.47,.007,'#789f7c',12,.72);princess();if(!insideCastle){drawStars();drawLife(t);renderActivities();}else drawRoyalQuest();if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,actors);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.DYNAMIC_DRAW);draw(actors,mesh.length/6)}else paint((insideCastle?hallFaces:staticFaces).concat(faces(mesh)),eye,side,up,back,w,h);requestAnimationFrame(frame)}requestAnimationFrame(frame)
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
