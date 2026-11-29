@@ -158,7 +158,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
-function farmSound(kind){if(!sound||!audio)return;const fx=Object.create(FarmVoices.prototype);fx.ctx=audio;fx.enabled=true;fx[kind]();}
+function farmSound(kind){if(!sound||!audio)return;try{const fx=Object.create(FarmVoices.prototype);fx.ctx=audio;fx.enabled=true;fx[kind]()}catch(err){console.warn('Son animal indisponible',err)}}
 class FarmVoices {
   _env(gain, peak, attack, decay, time) {
     const t = time || this.ctx.currentTime;
@@ -176,7 +176,7 @@ class FarmVoices {
     osc.frequency.setValueAtTime(220, t);
     osc.frequency.exponentialRampToValueAtTime(140, t + 0.08);
     osc.frequency.exponentialRampToValueAtTime(200, t + 0.12);
-    this._env(gain, 0.15, 0.01, 0.15, t);
+    this._env(gain.gain, 0.15, 0.01, 0.15, t);
     osc.connect(gain).connect(this.ctx.destination);
     osc.start(t);
     osc.stop(t + 0.2);
@@ -193,7 +193,7 @@ class FarmVoices {
       const base = 600 + i * 50;
       osc.frequency.setValueAtTime(base, t + i * 0.08);
       osc.frequency.exponentialRampToValueAtTime(base * 0.7, t + i * 0.08 + 0.05);
-      this._env(gain, 0.08, 0.005, 0.06, t + i * 0.08);
+      this._env(gain.gain, 0.08, 0.005, 0.06, t + i * 0.08);
       osc.connect(gain).connect(this.ctx.destination);
       osc.start(t + i * 0.08);
       osc.stop(t + i * 0.08 + 0.08);
@@ -459,7 +459,7 @@ for(const {pts,c} of layers){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(...pts[0
 const locations=[[0,8],[0,-8],[-8,1],[-16,-7],[-13,9],[9,5],[13,-6],[17,-12],[6,-16],[-6,-17]];
 let taken=new Set();try{taken=new Set(JSON.parse(localStorage.getItem('lila-stars-3d')||'[]').filter(i=>Number.isInteger(i)&&i>=0&&i<10))}catch{}
 const player={x:0,z:11,y:0,vy:0,angle:Math.PI},keys=new Set();let mode='intro',t=0,last=0,moving=false,joy=[0,0],finger=null,sound=true,audio,noticeUntil=0,camX=0,camZ=11;
-function beep(freq,delay=0){if(!sound||!audio)return;const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+delay;o.frequency.value=freq;g.gain.setValueAtTime(.09,s);g.gain.exponentialRampToValueAtTime(.001,s+.24);o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.25)}
+function beep(freq,delay=0){if(!sound||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+delay;o.frequency.value=freq;g.gain.setValueAtTime(.09,s);g.gain.exponentialRampToValueAtTime(.001,s+.24);o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.25)}catch(err){console.warn('Son indisponible',err)}}
 function audioOn(){try{audio??=new AudioContext();audio.resume().catch(()=>{})}catch{}}
 function label(){ $('#info').textContent=insideCastle?'Château · 💎 '+royalTaken.size+' / 3':taken.size+' / 10 étoiles' }
 function speak(msg){if(!sound||!('speechSynthesis' in window))return;try{const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('fr')&&v.localService);if(!voice)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.voice=voice;u.lang='fr-FR';u.rate=.88;speechSynthesis.speak(u)}catch{}}
@@ -527,7 +527,7 @@ function drawStars(){locations.forEach(([x,z],i)=>{if(taken.has(i))return;origin
 function draw(buffer,count){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(color,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,count)}
 function frame(now){try{const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(mode!=='pause')t+=dt;if(mode==='play')update(dt);if(t>noticeUntil)$('#notice').hidden=true;const dpr=Math.min(devicePixelRatio||1,1.6),w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(!enhanced&&(canvas.width!==w||canvas.height!==h)){canvas.width=w;canvas.height=h}if(gl){gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
 const intro=mode==='intro',eye=intro?[4+Math.sin(t*.1)*1.6,9,24]:[camX,6.2,camZ+8.6],target=intro?[0,1,-7]:[camX,1,camZ-1.5],v=eye.map((n,i)=>n-target[i]),back=v.map(n=>n/Math.hypot(...v)),len=Math.hypot(back[0],back[2]),side=[back[2]/len,0,-back[0]/len],up=[-back[1]*back[0]/len,len,-back[1]*back[2]/len];if(gl){for(const [k,a] of Object.entries({eye,back,side,up}))gl.uniform3fv(u[k],a);gl.uniform2f(u.lens,1.66*h/w,1.66);draw(insideCastle?hallBuffer:landscape,insideCastle?hallCount:worldCount)}
-mesh=[];tube(player.x,.07,player.z,.47,.47,.007,'#789f7c',12,.72);princess();if(!insideCastle){drawStars();drawLife(t);drawMount();renderActivities();}else drawRoyalQuest();if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,actors);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.DYNAMIC_DRAW);draw(actors,mesh.length/6)}else if(enhanced){enhanced.setMesh('actors',new Float32Array(mesh),true);enhanced.render({eye,target,inside:insideCastle,width:canvas.clientWidth,height:canvas.clientHeight})}else paint((insideCastle?hallFaces:staticFaces).concat(faces(mesh)),eye,side,up,back,w,h);requestAnimationFrame(frame)}catch(err){console.error(err);if(enhanced){const url=new URL(location.href);url.searchParams.set('simple','1');location.replace(url.href)}else{ $('#caption').textContent='Erreur graphique : recharge le jeu.';$('#action').textContent='↻ Réessayer';$('#action').onclick=()=>location.reload();$('#panel').hidden=false;}}}requestAnimationFrame(frame)
+mesh=[];tube(player.x,.07,player.z,.47,.47,.007,'#789f7c',12,.72);princess();if(!insideCastle){drawStars();drawLife(t);drawMount();renderActivities();}else drawRoyalQuest();if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,actors);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.DYNAMIC_DRAW);draw(actors,mesh.length/6)}else if(enhanced){enhanced.setMesh('actors',new Float32Array(mesh),true);enhanced.render({eye,target,inside:insideCastle,width:canvas.clientWidth,height:canvas.clientHeight})}else paint((insideCastle?hallFaces:staticFaces).concat(faces(mesh)),eye,side,up,back,w,h);requestAnimationFrame(frame)}catch(err){console.error(err);if(enhanced){const url=new URL(location.href);url.searchParams.set('simple','1');location.replace(url.href)}else{ $('#caption').textContent='Erreur graphique : recharge le jeu.';$('#action').textContent='↻ Réessayer';$('#action').onclick=()=>location.reload();$('#panel').hidden=false;$('footer').hidden=true;$('#pause').hidden=true;mode='pause';}}}requestAnimationFrame(frame)
 }
 document.documentElement.dataset.gameReady='true';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
