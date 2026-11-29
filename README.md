@@ -1,5 +1,5 @@
 # Lila et les étoiles
 
-Un jeu de plateforme en français pour les petits. Aide Lila à rejoindre le château et à ramasser dix étoiles. Sur écran tactile, utilise les grandes flèches et le bouton Sauter. Au clavier, utilise les flèches et la barre d’espace.
+Un monde ouvert en 3D à explorer en famille. Déplace Lila librement avec le joystick tactile, les flèches, ZQSD ou WASD. Saute avec le bouton Sauter ou la barre d’espace. Les dix étoiles du royaume peuvent être ramassées dans n’importe quel ordre et sont sauvegardées sur l’appareil.
 
-Pour lancer le jeu en local, exécute `python -m http.server 8000` à la racine et ouvre `http://localhost:8000`. L’installation et le jeu hors connexion nécessitent HTTPS ou localhost et une première ouverture en ligne.
+Le jeu utilise WebGL et propose un rendu 3D sur Canvas lorsque WebGL est indisponible. Les modèles et les sons sont générés dans le navigateur. Lance `python -m http.server 8000` puis ouvre `http://localhost:8000`. Pour l’installation en PWA sur un téléphone, sers les fichiers en HTTPS. Après la mise en cache initiale, le jeu peut être relancé hors connexion.
