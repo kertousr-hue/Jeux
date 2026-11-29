@@ -1,0 +1,9 @@
+[submodule "projets/sheepdog-sim"]
+	path = projets/sheepdog-sim
+	url = https://github.com/matthew-kissinger/sds.git
+[submodule "projets/obi-farm-3d"]
+	path = projets/obi-farm-3d
+	url = https://github.com/drwjkirkpatrick-web/obi-farm-3d.git
+[submodule "projets/island"]
+	path = projets/island
+	url = https://github.com/StarKnightt/island.git
