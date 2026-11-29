@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#8fdcff" />
+<link rel="icon" href="data:,"><title>La Princesse de la Vallée</title>
+<style>
+  :root{--ink:#4a2f6b;--pink:#ff7eb6;--gold:#ffc94d;--card:rgba(255,255,255,.88)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fdcff;color:var(--ink);
+    font-family:ui-rounded,"Arial Rounded MT Bold","Nunito","Trebuchet MS",system-ui,sans-serif;font-weight:700;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  #world{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .btn{font:inherit;color:#fff;background:var(--pink);border:0;border-radius:999px;padding:14px 30px;font-size:20px;
+    box-shadow:0 5px 0 #c24c86,0 10px 20px rgba(120,40,90,.3);cursor:pointer}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c24c86}
+  #intro{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:linear-gradient(180deg,rgba(255,221,240,.55),rgba(160,225,255,.35))}
+  #intro .card{background:var(--card);border-radius:32px;padding:28px 26px 30px;max-width:440px;
+    box-shadow:0 8px 0 rgba(255,255,255,.6),0 18px 40px rgba(80,40,120,.25)}
+  #intro h1{margin:0 0 8px;font-size:clamp(30px,8vw,46px);line-height:1;color:#e0529a;text-shadow:0 3px 0 #fff}
+  #intro p{margin:6px 0 18px;font-size:16px;line-height:1.35}
+  #intro small{display:block;margin-top:14px;font-size:12px;opacity:.7}
+  #loading{display:block;margin-top:10px;font-size:13px}
+  .hidden{display:none!important}
+  #hud{position:fixed;inset:0;z-index:10;pointer-events:none}
+  .pill{position:absolute;background:var(--card);border-radius:22px;padding:10px 16px;box-shadow:0 4px 0 rgba(255,255,255,.6),0 8px 18px rgba(80,40,120,.2)}
+  #quest{left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));max-width:min(58vw,320px)}
+  #quest small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+  #quest b{display:block;font-size:16px}
+  #quest span{font-size:13px;opacity:.85}
+  #stars{right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:6px;align-items:center;font-size:26px}
+  #stars i{font-style:normal;filter:grayscale(1) opacity(.35);transition:.4s}
+  #stars i.on{filter:none;transform:scale(1.15)}
+  #guide{left:max(14px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 96px);display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:14px}
+  #arrow{width:26px;height:26px;transition:transform .15s}
+  #tools{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 64px);display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+  .round{width:52px;height:52px;border-radius:50%;border:0;background:var(--card);font-size:24px;box-shadow:0 4px 0 rgba(255,255,255,.6),0 8px 18px rgba(80,40,120,.2);cursor:pointer}
+  .round:active{transform:scale(.94)}
+  #toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-10px);z-index:20;opacity:0;transition:.4s;pointer-events:none;text-align:center;
+    background:var(--card);border-radius:24px;padding:14px 22px;max-width:86vw;box-shadow:0 8px 24px rgba(80,40,120,.25)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast b{display:block;font-size:20px;color:#e0529a}
+  #toast span{font-size:15px}
+  #joy{display:none;position:fixed;z-index:15;left:max(24px,env(safe-area-inset-left));bottom:max(30px,calc(env(safe-area-inset-bottom) + 20px));
+    width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.8);pointer-events:auto;touch-action:none}
+  #joy .stick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--pink);box-shadow:0 4px 0 #c24c86}
+  .act{display:none;position:fixed;z-index:15;pointer-events:auto;width:70px;height:70px;border-radius:50%;border:3px solid rgba(255,255,255,.85);
+    background:rgba(255,126,182,.85);color:#fff;font:inherit;font-size:13px;touch-action:none}
+  #jump{right:max(26px,env(safe-area-inset-right));bottom:max(40px,calc(env(safe-area-inset-bottom) + 30px))}
+  #run{right:max(110px,calc(env(safe-area-inset-right) + 100px));bottom:max(30px,calc(env(safe-area-inset-bottom) + 20px));width:60px;height:60px;background:rgba(255,201,77,.9);color:#6b4a00}
+  body.touch #joy,body.touch .act{display:block}
+  body:not(.started) #joy,body:not(.started) .act{display:none!important}
+  #fallback{display:none;position:fixed;inset:0;z-index:50;background:#ffd9ec;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:20px}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas>
+<section id="intro">
+  <div class="card">
+    <h1>La Princesse<br>de la Vallée</h1>
+    <p>Traverse la forêt enchantée, passe le pont, explore la ville et retrouve les <b>3 étoiles du soleil</b> pour réveiller la grande porte du royaume&nbsp;!</p>
+    <button class="btn" id="play">Jouer ✨</button>
+    <span id="loading">Les arbres poussent…</span>
+    <small>ZQSD / WASD ou flèches · Maj pour courir · Espace pour sauter · glisse pour tourner la caméra</small>
+  </div>
+</section>
+<section id="hud" class="hidden">
+  <div class="pill" id="quest"><small>Mission</small><b id="qTitle">Les étoiles du soleil</b><span id="qText">Cherche les étoiles dorées dans la vallée.</span></div>
+  <div class="pill" id="guide"><svg id="arrow" viewBox="0 0 24 24"><path d="M12 2 20 20 12 15 4 20z" fill="#ff7eb6" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span id="dist">—</span></div>
+  <div class="pill" id="stars"><i>⭐</i><i>⭐</i><i>⭐</i></div>
+  <div id="tools"><button class="round" id="bTime" aria-label="Jour / nuit">🌙</button><button class="round" id="bRain" aria-label="Pluie">🌧️</button></div>
+</section>
+<div id="toast"><b></b><span></span></div>
+<div id="joy"><div class="stick"></div></div>
+<button class="act" id="run">Courir</button>
+<button class="act" id="jump">Saut</button>
+<div id="fallback"><div>Ce jeu a besoin de WebGL.<br>Ouvre-le dans un navigateur récent.</div></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
