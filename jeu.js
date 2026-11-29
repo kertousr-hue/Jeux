@@ -99,7 +99,9 @@ const wildlife=[
 ];
 const villagers=[
   {model:'gardener',x:-3.3,z:4.5,text:'Bonjour Lila ! Regarde les lapins !'},
-  {model:'baker',x:2.3,z:-10.4,text:'Coucou Lila ! Bienvenue au château !'}
+  {model:'baker',x:2.3,z:-10.4,text:'Coucou Lila ! Bienvenue au château !'},
+{model:'baker',x:-16,z:5,text:'Bienvenue au village des fleurs !'},
+{model:'gardener',x:-19,z:7,text:'Regarde la jolie fontaine !'}
 ];
 let lastVisitor=null;
 const mount={x:4.6,z:4.8,yaw:0};let riding=false;
@@ -245,6 +247,9 @@ function activities(dt){
   }
 }
 function renderActivities(){
+for(let i=0;i<6;i++){const a=t*2+i,x=-14+Math.cos(a)*.35,z=5+Math.sin(a)*.35,y=.35+((t*.8+i/6)%1)*.9;oval(x,y,z,.035,.065,.035,'#c6f4f3',5,3)}
+for(let i=0;i<8;i++){const a=t*.65+i*2.4,x=-15+Math.cos(a)*2,z=-7+Math.sin(a)*2,y=1.2+.45*Math.sin(t+i),w=.16*Math.abs(Math.sin(t*10+i));tri([x,y,z],[x-w,y+.13,z],[x-w,y-.08,z],'#f4a8d7');tri([x,y,z],[x+w,y+.13,z],[x+w,y-.08,z],'#f9d88b')}
+
   for(const a of flock)place(farmModels.lamb,a.x,a.following&&!a.home?.027*Math.abs(Math.sin(t*8+a.i)):0,a.z,a.yaw);
   place(farmModels.dog,dog.x,.017*Math.abs(Math.sin(t*7)),dog.z,dog.yaw);
   for(const h of hens)place(farmModels.hen,h.x,.018*Math.abs(Math.sin(t*8+h.i)),h.z,h.yaw);
@@ -253,7 +258,7 @@ function renderActivities(){
     oval(x,.083,z,.07,.012,.58+.15*Math.sin(t+i),'#c3e4dd',6,2);
   }
   const phase=Math.round((1-Math.cos(t*Math.PI/85))*10);
-  if(phase!==clockPhase){clockPhase=phase;canvas.style.filter='sepia('+(phase*.014)+') brightness('+(1-phase*.009)+')';}
+  if(phase!==clockPhase){clockPhase=phase;canvas.style.filter='sepia('+(phase*.018)+') brightness('+(1-phase*.018)+')';}
 }
 function buildMeadowAndCoast(){
   // The enclosure has a wide opening facing the meadow.
@@ -277,6 +282,22 @@ if(gl)box(0,-.48,0,150,.46,150,turf);else for(let x=-64;x<64;x+=4)for(let z=-64;
 function trail(x1,z1,x2,z2,r){const len=Math.hypot(x2-x1,z2-z1),dx=(z2-z1)*r/len,dz=(x1-x2)*r/len;quad([x1+dx,.011,z1+dz],[x2+dx,.011,z2+dz],[x2-dx,.011,z2-dz],[x1-dx,.011,z1-dz],'#f5d79d');tube(x2,.011,z2,r,r,.002,'#f5d79d',14)}
 trail(0,21,0,-15,1.5);trail(0,5,-12,0,1.1);trail(-12,0,-16,-7,1.1);trail(0,3,10,-1,1.1);trail(10,-1,17,-7,1.1);
 const obstacles=[];buildMeadowAndCoast();
+const houseBounds=[];
+function cottage(x,z,wall,roof){
+box(x,0,z,3.2,2.4,3,wall);
+const a=[x-1.85,2.4,z-1.8],b=[x+1.85,2.4,z-1.8],d=[x-1.85,2.4,z+1.8],e=[x+1.85,2.4,z+1.8],f=[x,3.8,z-1.8],g=[x,3.8,z+1.8];
+quad(a,d,g,f,roof);quad(b,f,g,e,roof);tri(a,b,f,wall);tri(d,g,e,wall);
+box(x,0,z+1.51,.85,1.65,.10,'#96654f');
+for(const s of [-1,1]){box(x+s*1.04,1.05,z+1.52,.68,.77,.10,'#f8e2a8');box(x+s*1.04,1.1,z+1.59,.05,.67,.04,'#956b58');box(x+s*1.04,1.41,z+1.59,.57,.05,.04,'#956b58');box(x+s*1.04,.93,z+1.63,.88,.14,.28,'#a16c55');for(let j=0;j<3;j++)oval(x+s*1.04+(j-1)*.23,1.12,z+1.67,.11,.14,.11,'#eb85ab')}
+box(x+.9,2.8,z-.7,.45,1,.48,'#b58c7b');houseBounds.push([x,z,1.9,1.8]);
+}
+cottage(-17,2,'#f4d2a0','#b57178');cottage(-18,10,'#e3cfeb','#8877b3');cottage(-11,-3,'#f0deba','#aa795a');
+trail(-12,0,-17,5,1.15);trail(-17,5,-18,8,1.1);
+for(const [x,z] of [[-15,5],[-10,1],[-20,6]]){tube(x,0,z,.10,.08,2.5,'#80634d',8);oval(x,2.5,z,.24,.31,.24,'#ffe4a0');}
+tube(-14,.01,5,1.1,1.1,.12,'#b5aca2',16);tube(-14,.13,5,.95,.95,.08,'#7dc8cc',16);tube(-14,.18,5,.18,.18,.8,'#ded1be',12);tube(-14,.98,5,.5,.5,.12,'#ded1be',12);obstacles.push([-14,5,1.05]);
+for(let i=0;i<6;i++)oval(19+i*.55,1.2+i*.27,-10-i*.65,1.25,1.8+i*.25,1.1,'#a0a9a0',9,5);
+for(let i=0;i<5;i++)quad([20.2+i*.24,.13,-10-i*.52],[20.75+i*.24,.13,-10-i*.52],[20.75+i*.24,1.8+i*.43,-10-i*.52],[20.2+i*.24,1.8+i*.43,-10-i*.52],'#bcebf1');
+obstacles.push([21,-12,1.6]);
 function tower(x,z,r,h){tube(x,0,z,r,r,h,cream,12);tube(x,h-.35,z,r,r*1.13,.35,'#e9acaa',12);tube(x,h,z,r*1.36,0,r*2.1,roof,12);box(x,h+r*2.1,z,.065,.76,.065,wood);tri([x,h+r*2.1+.76,z],[x+.72,h+r*2.1+.56,z],[x,h+r*2.1+.37,z],'#ffc557');box(x,h-1.65,z+r*.965,.35,.75,.09,'#775c84');obstacles.push([x,z,r])}
 box(0,0,-16,6.2,3.7,3.5,cream);box(0,0,-14.19,1.78,2.08,.1,'#6b465a');tube(0,1.85,-14.11,.7,.4,.42,'#926982',10,.08);for(let i=-3;i<=3;i++)box(i,3.68,-14.45,.57,.52,.5,cream);
 tower(0,-17.2,1.9,6.2);tower(-3.4,-14.8,1.15,4.7);tower(3.4,-14.8,1.15,4.7);tower(-2.8,-18,1.05,4);tower(2.8,-18,1.05,4);
@@ -425,25 +446,33 @@ const player={x:0,z:11,y:0,vy:0,angle:Math.PI},keys=new Set();let mode='intro',t
 function beep(freq,delay=0){if(!sound||!audio)return;const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+delay;o.frequency.value=freq;g.gain.setValueAtTime(.09,s);g.gain.exponentialRampToValueAtTime(.001,s+.24);o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.25)}
 function audioOn(){try{audio??=new AudioContext();audio.resume().catch(()=>{})}catch{}}
 function label(){ $('#info').textContent=insideCastle?'Château · 💎 '+royalTaken.size+' / 3':taken.size+' / 10 étoiles' }
-function tell(msg){$('#notice').textContent=msg;$('#notice').hidden=false;noticeUntil=t+3.3}
+function speak(msg){if(!sound||!('speechSynthesis' in window))return;try{const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('fr')&&v.localService);if(!voice)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg.replace(/^[^\p{L}]+/u,''));u.voice=voice;u.lang='fr-FR';u.rate=.88;speechSynthesis.speak(u)}catch{}}
+function tell(msg){speak(msg);$('#notice').textContent=msg;$('#notice').hidden=false;noticeUntil=t+3.3}
 function clearInput(){keys.clear();joy=[0,0];finger=null;$('#knob').style.transform='translate(-50%,-50%)'}
 function pause(){if(mode!=='play')return;clearInput();mode='pause';$('h1').innerHTML='Petite <i>pause</i>';$('#caption').textContent='Ton royaume t’attend.';$('#action').textContent='▶ Continuer';$('#panel').hidden=false;$('footer').hidden=true;$('#pause').hidden=true}
-$('#action').onclick=()=>{audioOn();const first=mode==='intro';mode='play';$('#panel').hidden=true;$('footer').hidden=false;$('#pause').hidden=false;label();if(first)tell('✦ Suis les étoiles !')};$('#pause').onclick=pause;onblur=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('#sound').onclick=()=>{audioOn();sound=!sound;$('#sound').textContent=sound?'♫':'♩̸';$('#sound').setAttribute('aria-pressed',sound);$('#sound').setAttribute('aria-label',sound?'Couper le son':'Activer le son');beep(590)};
+$('#action').onclick=()=>{audioOn();const first=mode==='intro';mode='play';$('#panel').hidden=true;$('footer').hidden=false;$('#pause').hidden=false;label();if(first)tell('Suis les étoiles et explore le royaume !')};$('#pause').onclick=pause;onblur=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+$('#sound').onclick=()=>{audioOn();sound=!sound;if(!sound&&'speechSynthesis' in window)speechSynthesis.cancel();$('#sound').textContent=sound?'♫':'♩̸';$('#sound').setAttribute('aria-pressed',sound);$('#sound').setAttribute('aria-label',sound?'Couper le son':'Activer le son');beep(590)};
 $('#ride').onclick=rideAction;
 function jump(){if(mode==='play'&&player.y<=.001){player.vy=5.5;beep(420)}}$('#jump').onclick=jump;
 const stick=$('#stick');function track(e){const b=stick.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dz=e.clientY-b.top-b.height/2,rad=b.width*.35,len=Math.max(rad,Math.hypot(dx,dz));joy=[dx/len,dz/len];$('#knob').style.transform='translate(-50%,-50%) translate('+joy[0]*rad+'px,'+joy[1]*rad+'px)'}
 stick.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;stick.setPointerCapture(finger);track(e)};stick.onpointermove=e=>{if(e.pointerId===finger)track(e)};stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===finger)clearInput()};
 const bindings={ArrowUp:[0,-1],z:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],q:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
 onkeydown=e=>{if(mode!=='play')return;if(bindings[e.key]){e.preventDefault();keys.add(e.key)}if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.key.toLowerCase()==='e'&&!e.repeat)rideAction();if(e.key==='Escape')pause()};onkeyup=e=>keys.delete(e.key);
-function pass(x,z){if(insideCastle)return hallPass(x,z);return Math.abs(x)<23&&Math.abs(z)<21&&!(Math.abs(x)<3.3&&z< -14&&z> -18)&&!obstacles.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.32)}
+function pass(x,z){if(insideCastle)return hallPass(x,z);return Math.abs(x)<23&&Math.abs(z)<21&&!(Math.abs(x)<3.3&&z< -14&&z> -18)&&!houseBounds.some(([a,b,w,d])=>Math.abs(x-a)<w+.32&&Math.abs(z-b)<d+.32)&&!obstacles.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.32)}
 function update(dt){let [dx,dz]=joy;for(const key of keys){dx+=bindings[key][0];dz+=bindings[key][1]}const len=Math.max(1,Math.hypot(dx,dz));moving=Math.hypot(dx,dz)>.09;if(moving){player.angle=Math.atan2(dx,dz);const speed=riding?7.2:5.4;const nx=player.x+dx/len*speed*dt,nz=player.z+dz/len*speed*dt;if(pass(nx,player.z))player.x=nx;if(pass(player.x,nz))player.z=nz}player.vy-=13*dt;player.y=Math.max(0,player.y+player.vy*dt);if(!player.y)player.vy=0;
 if(!insideCastle&&dz<0&&Math.abs(player.x)<.94&&player.z< -13.52){crossDoor(true);return}
 if(insideCastle&&dz>0&&Math.abs(player.x)<1.20&&player.z>5.73){crossDoor(false);return}
 if(!insideCastle){
 locations.forEach(([x,z],i)=>{if(taken.has(i)||Math.hypot(x-player.x,z-player.z)>1.05)return;taken.add(i);try{localStorage.setItem('lila-stars-3d',JSON.stringify([...taken]))}catch{}label();beep(660);beep(880,.1);if(taken.size===10){tell('Bravo Lila ! Les dix étoiles brillent !');beep(1046,.2)}});
 activities(dt);greet();}else royalQuest();
-rideUI();const follow=1-Math.exp(-7*dt);camX+=(player.x-camX)*follow;camZ+=(player.z-camZ)*follow}
+rideUI();updateGuide();const follow=1-Math.exp(-7*dt);camX+=(player.x-camX)*follow;camZ+=(player.z-camZ)*follow}
+function updateGuide(){
+const el=$('#guide');if(!el)return;
+const list=insideCastle?royalGems:locations,found=insideCastle?royalTaken:taken;
+const pending=list.filter((_,i)=>!found.has(i)).sort((a,b)=>Math.hypot(a[0]-player.x,a[1]-player.z)-Math.hypot(b[0]-player.x,b[1]-player.z));
+if(!pending.length){el.textContent=insideCastle?'👑 Tous les bijoux !':'⭐ Toutes les étoiles !';return}
+const [x,z]=pending[0],dx=x-player.x,dz=z-player.z;const arrows=['↑','↗','→','↘','↓','↙','←','↖'];const i=(Math.round(Math.atan2(dx,-dz)/(Math.PI/4))+8)%8;el.textContent=arrows[i]+' '+(insideCastle?'💎':'⭐');
+}
 function princess(){origin=[player.x,player.y+(riding?1.33:0)+(moving&&mode==='play'?.045*Math.abs(Math.sin(t*10)):0),player.z];angle=player.angle;
 const satin='#eea5ba',gold='#ffdc94',hair='#513637',ruby='#ca487b';
 for(const sign of [-1,1]){
@@ -460,7 +489,7 @@ for(let i=0;i<8;i++){
   tri(rim,[.26*Math.sin(a-.075),.82,.23*Math.cos(a-.075)],[.26*Math.sin(a+.075),.82,.23*Math.cos(a+.075)],gold);
 }
 gem(0,1.07,.263,.059,.11,ruby);
-gem(0,1.25,0,.37,.62,'#f6c5a6');gem(0,1.60,-.09,.40,.39,hair);
+oval(0,1.54,0,.35,.34,.32,'#f6c5a6',16,10);oval(0,1.76,-.10,.36,.25,.34,hair,16,8);oval(0,1.42,.303,.09,.028,.03,'#a95d68',10,5);
 for(const side of [-1,1]){
   gem(side*.24,1.30,-.22,.20,.48,hair);
   box(side*.135,1.54,.331,.044,.05,.035,'#47383c');
