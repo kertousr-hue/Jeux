@@ -382,6 +382,17 @@ function buildThroneHall(){
     oval(side*.82,1.33,-4.19,.12,.12,.12,'#f5d78d');
   }
   gem(0,2.53,-5.26,.22,.32,trim);
+  // Two furnished royal alcoves, with clear access to the gem trail.
+  box(-4.65,.02,.1,1.3,.35,2.1,'#d7ad72');box(-4.65,.37,.1,1.21,.23,1.95,'#f6d2e4');
+  box(-4.65,.60,-.62,1.13,.14,.42,'#fff4e8');box(-4.65,.36,-1.03,1.38,1.25,.13,'#b17fbc');
+  for(const x of [-5.27,-4.03])for(const z of [-.96,1.12])tube(x,0,z,.055,.045,2.45,trim,8);
+  box(-4.65,2.43,.08,1.42,.09,2.2,'#b17fbc');
+  box(4.65,0,2.0,1.18,.83,1.2,'#bd946e');box(4.65,.83,2,1.31,.10,1.34,'#f4e3c8');
+  for(let i=0;i<3;i++){tube(4.32+i*.32,.94,2,.10,.08,.23,'#dca6ab',10);tube(4.32+i*.32,1.17,2,.12,.08,.035,trim,10)}
+  tube(4.6,0,-1.5,.55,.42,.68,'#b89a7d',12);tube(4.6,.68,-1.5,.57,.57,.06,'#ebd7b4',12);
+  for(let i=0;i<5;i++)gem(4.6+.25*Math.cos(i*1.26),.74,-1.5+.25*Math.sin(i*1.26),.12,.16,'#e1a261');
+  for(const side of [-1,1]){box(side*5.86,2.1,-3.3,.06,1.7,.85,'#ad78ab');box(side*5.82,3.8,-3.3,.15,.07,1.03,trim)}
+
   // A green mat and a raised pair of lanterns mark the return to the garden.
   box(0,.022,5.58,2.42,.02,1.55,'#669d85');
   tri([-.50,.049,5.52],[.50,.049,5.52],[0,.049,6.09],'#fff0bb');
@@ -419,6 +430,7 @@ function crossDoor(entering){
 function hallPass(x,z){
   if(Math.abs(x)>5.52||z< -5.62||z>6.24)return false;
   if(Math.abs(x)<1.95&&z< -3.16)return false;
+  if((x< -3.85&&z> -1.32&&z<1.46)||(x>3.78&&z>1.0&&z<3.0)||(Math.hypot(x-4.6,z+1.5)<.84))return false;
   return Math.abs(x)<5.02||[-5.55,-1.5,2.5].every(pillar=>Math.hypot(Math.abs(x)-5.45,z-pillar)>.57);
 }
 
@@ -446,7 +458,7 @@ const player={x:0,z:11,y:0,vy:0,angle:Math.PI},keys=new Set();let mode='intro',t
 function beep(freq,delay=0){if(!sound||!audio)return;const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+delay;o.frequency.value=freq;g.gain.setValueAtTime(.09,s);g.gain.exponentialRampToValueAtTime(.001,s+.24);o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.25)}
 function audioOn(){try{audio??=new AudioContext();audio.resume().catch(()=>{})}catch{}}
 function label(){ $('#info').textContent=insideCastle?'Château · 💎 '+royalTaken.size+' / 3':taken.size+' / 10 étoiles' }
-function speak(msg){if(!sound||!('speechSynthesis' in window))return;try{const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('fr')&&v.localService);if(!voice)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg.replace(/^[^\p{L}]+/u,''));u.voice=voice;u.lang='fr-FR';u.rate=.88;speechSynthesis.speak(u)}catch{}}
+function speak(msg){if(!sound||!('speechSynthesis' in window))return;try{const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('fr')&&v.localService);if(!voice)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.voice=voice;u.lang='fr-FR';u.rate=.88;speechSynthesis.speak(u)}catch{}}
 function tell(msg){speak(msg);$('#notice').textContent=msg;$('#notice').hidden=false;noticeUntil=t+3.3}
 function clearInput(){keys.clear();joy=[0,0];finger=null;$('#knob').style.transform='translate(-50%,-50%)'}
 function pause(){if(mode!=='play')return;clearInput();mode='pause';$('h1').innerHTML='Petite <i>pause</i>';$('#caption').textContent='Ton royaume t’attend.';$('#action').textContent='▶ Continuer';$('#panel').hidden=false;$('footer').hidden=true;$('#pause').hidden=true}
@@ -460,7 +472,7 @@ const bindings={ArrowUp:[0,-1],z:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLe
 onkeydown=e=>{if(mode!=='play')return;if(bindings[e.key]){e.preventDefault();keys.add(e.key)}if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.key.toLowerCase()==='e'&&!e.repeat)rideAction();if(e.key==='Escape')pause()};onkeyup=e=>keys.delete(e.key);
 function pass(x,z){if(insideCastle)return hallPass(x,z);return Math.abs(x)<23&&Math.abs(z)<21&&!(Math.abs(x)<3.3&&z< -14&&z> -18)&&!houseBounds.some(([a,b,w,d])=>Math.abs(x-a)<w+.32&&Math.abs(z-b)<d+.32)&&!obstacles.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.32)}
 function update(dt){let [dx,dz]=joy;for(const key of keys){dx+=bindings[key][0];dz+=bindings[key][1]}const len=Math.max(1,Math.hypot(dx,dz));moving=Math.hypot(dx,dz)>.09;if(moving){player.angle=Math.atan2(dx,dz);const speed=riding?7.2:5.4;const nx=player.x+dx/len*speed*dt,nz=player.z+dz/len*speed*dt;if(pass(nx,player.z))player.x=nx;if(pass(player.x,nz))player.z=nz}player.vy-=13*dt;player.y=Math.max(0,player.y+player.vy*dt);if(!player.y)player.vy=0;
-if(!insideCastle&&dz<0&&Math.abs(player.x)<.94&&player.z< -13.52){crossDoor(true);return}
+if(!insideCastle&&dz<0&&Math.abs(player.x)<.94&&player.z< -13.52&&player.z> -14.1){crossDoor(true);return}
 if(insideCastle&&dz>0&&Math.abs(player.x)<1.20&&player.z>5.73){crossDoor(false);return}
 if(!insideCastle){
 locations.forEach(([x,z],i)=>{if(taken.has(i)||Math.hypot(x-player.x,z-player.z)>1.05)return;taken.add(i);try{localStorage.setItem('lila-stars-3d',JSON.stringify([...taken]))}catch{}label();beep(660);beep(880,.1);if(taken.size===10){tell('Bravo Lila ! Les dix étoiles brillent !');beep(1046,.2)}});
