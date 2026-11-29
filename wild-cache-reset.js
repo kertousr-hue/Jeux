@@ -1,0 +1,1 @@
+self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(k=>k.startsWith('lila-jardin-')).map(k=>caches.delete(k)));await self.clients.claim();await self.registration.unregister();})()));
