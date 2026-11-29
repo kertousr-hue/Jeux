@@ -161,7 +161,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
-function farmSound(kind){if(!sound||!audio)return;const fx=Object.create(FarmVoices.prototype);fx.ctx=audio;fx.enabled=true;fx[kind]();}
+function farmSound(kind){if(!sound||!audio)return;try{const fx=Object.create(FarmVoices.prototype);fx.ctx=audio;fx.enabled=true;fx[kind]()}catch(err){console.warn('Son animal indisponible',err)}}
 class FarmVoices {
   _env(gain, peak, attack, decay, time) {
     const t = time || this.ctx.currentTime;
@@ -179,7 +179,7 @@ class FarmVoices {
     osc.frequency.setValueAtTime(220, t);
     osc.frequency.exponentialRampToValueAtTime(140, t + 0.08);
     osc.frequency.exponentialRampToValueAtTime(200, t + 0.12);
-    this._env(gain, 0.15, 0.01, 0.15, t);
+    this._env(gain.gain, 0.15, 0.01, 0.15, t);
     osc.connect(gain).connect(this.ctx.destination);
     osc.start(t);
     osc.stop(t + 0.2);
@@ -196,7 +196,7 @@ class FarmVoices {
       const base = 600 + i * 50;
       osc.frequency.setValueAtTime(base, t + i * 0.08);
       osc.frequency.exponentialRampToValueAtTime(base * 0.7, t + i * 0.08 + 0.05);
-      this._env(gain, 0.08, 0.005, 0.06, t + i * 0.08);
+      this._env(gain.gain, 0.08, 0.005, 0.06, t + i * 0.08);
       osc.connect(gain).connect(this.ctx.destination);
       osc.start(t + i * 0.08);
       osc.stop(t + i * 0.08 + 0.08);
@@ -460,7 +460,7 @@ for(const {pts,c} of layers){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(...pts[0
 const locations=[[0,8],[0,-8],[-8,1],[-16,-7],[-13,9],[9,5],[13,-6],[17,-12],[6,-16],[-6,-17]];
 let taken=new Set();try{taken=new Set(JSON.parse(localStorage.getItem('lila-stars-3d')||'[]').filter(i=>Number.isInteger(i)&&i>=0&&i<10))}catch{}
 const player={x:0,z:11,y:0,vy:0,angle:Math.PI},keys=new Set();let mode='intro',t=0,last=0,moving=false,joy=[0,0],finger=null,sound=true,audio,noticeUntil=0,camX=0,camZ=11;
-function beep(freq,delay=0){if(!sound||!audio)return;const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+delay;o.frequency.value=freq;g.gain.setValueAtTime(.09,s);g.gain.exponentialRampToValueAtTime(.001,s+.24);o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.25)}
+function beep(freq,delay=0){if(!sound||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+delay;o.frequency.value=freq;g.gain.setValueAtTime(.09,s);g.gain.exponentialRampToValueAtTime(.001,s+.24);o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.25)}catch(err){console.warn('Son indisponible',err)}}
 function audioOn(){try{audio??=new AudioContext();audio.resume().catch(()=>{})}catch{}}
 function label(){ $('#info').textContent=insideCastle?'Château · 💎 '+royalTaken.size+' / 3':taken.size+' / 10 étoiles' }
 function speak(msg){if(!sound||!('speechSynthesis' in window))return;try{const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('fr')&&v.localService);if(!voice)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.voice=voice;u.lang='fr-FR';u.rate=.88;speechSynthesis.speak(u)}catch{}}
