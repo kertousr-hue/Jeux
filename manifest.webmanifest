@@ -1,1 +1,29 @@
-{"id":"./","name":"Lila et les étoiles","short_name":"Princesse Lila","lang":"fr","start_url":"./","scope":"./","display":"standalone","background_color":"#40385e","theme_color":"#34284e","icons":[{"src":"icon192.png","sizes":"192x192","type":"image/png"},{"src":"icon512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "id": "./",
+  "name": "Lila et les étoiles",
+  "short_name": "Princesse Lila",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#40385e",
+  "theme_color": "#34284e",
+  "icons": [
+    {
+      "src": "icon192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "description": "Explore le royaume magique de Lila, joue avec les animaux et retrouve les étoiles.",
+  "orientation": "any",
+  "categories": [
+    "games",
+    "entertainment"
+  ]
+}
