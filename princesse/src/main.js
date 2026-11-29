@@ -527,3 +527,5 @@ camPos.set(0, 8, 58);
 })(performance.now());
 $('loading').textContent = 'Prête !';
 window.__game = { player, camera, scene, shrines, gate, THREE, get found() { return found; }, setYaw: v => { yaw = v; }, setPitch: v => { pitch = v; }, setNight: v => { nightTarget = v; night = v; }, setWet: v => { wetTarget = v; wet = v; }, play: () => $('play').click(), collectAll: () => shrines.forEach(s => { if (!s.got) collect(s); }), teleport: (x, z) => { player.position.set(x, groundY(x, z), z); camPos.set(x, groundY(x, z) + 8, z + 10); } };
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
