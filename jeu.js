@@ -68,7 +68,7 @@ function duck(){
   oval(0,.43,.49,.11,.044,.145,'#e4aa51');
 }
 function pony(){
-  const coat='#b97952',mane='#624739';
+  const coat='#fff2dd',mane='#e7d4b8';
   oval(0,.99,0,.37,.43,.72,coat);oval(0,1.30,.44,.25,.51,.27,coat);
   oval(0,1.65,.60,.245,.265,.35,coat);oval(0,1.56,.84,.205,.165,.20,'#d1a17f');
   for(const s of [-1,1]){
@@ -76,7 +76,7 @@ function pony(){
     for(const z of [-.42,.42]){tube(s*.235,.13,z,.076,.108,.68,coat,7);oval(s*.235,.112,z+.025,.10,.09,.13,'#584c49')}
   }
   for(let j=0;j<5;j++)oval(0,1.48+j*.08,.26+j*.045,.17,.15,.13,mane);
-  oval(0,.83,-.68,.14,.38,.11,mane);oval(0,.57,-.73,.12,.22,.105,mane);
+  oval(0,.83,-.68,.14,.38,.11,mane);oval(0,.57,-.73,.12,.22,.105,mane);oval(0,1.34,-.13,.37,.09,.38,'#a57bc4');oval(0,1.42,-.13,.28,.08,.28,'#d7ad62');
 }
 function resident(hat,dress,skin,hair){
   for(const s of [-1,1]){
@@ -95,14 +95,17 @@ const models={rabbit:model(rabbit),duck:model(duck),pony:model(pony),
   baker:model(()=>resident(false,'#ac727f','#e5b997','#685244'))};
 const wildlife=[
   ['rabbit',-2.6,7.4,.8,.46,1],['rabbit',-4.4,6.4,1.1,.37,2.9],
-  ['duck',12.2,-5.2,1.25,.29,.5],['duck',14.4,-7,.9,.32,2.3],
-  ['pony',4.6,4.8,1.4,.16,2]
+  ['duck',12.2,-5.2,1.25,.29,.5],['duck',14.4,-7,.9,.32,2.3]
 ];
 const villagers=[
   {model:'gardener',x:-3.3,z:4.5,text:'Bonjour Lila ! Regarde les lapins !'},
   {model:'baker',x:2.3,z:-10.4,text:'Coucou Lila ! Bienvenue au château !'}
 ];
 let lastVisitor=null;
+const mount={x:4.6,z:4.8,yaw:0};let riding=false;
+function rideAction(){if(mode!=='play'||insideCastle||player.y>.02)return;if(riding){riding=false;mount.x=player.x;mount.z=player.z;mount.yaw=player.angle;for(const [dx,dz] of [[1.1,0],[-1.1,0],[0,1.1],[0,-1.1]]){if(pass(player.x+dx,player.z+dz)){player.x+=dx;player.z+=dz;break}}tell('🐴 À bientôt, Neige !');}else if(Math.hypot(player.x-mount.x,player.z-mount.z)<2.4){riding=true;player.x=mount.x;player.z=mount.z;player.angle=mount.yaw;tell('🐴 En selle sur Neige !');beep(659)}rideUI()}
+function rideUI(){const b=$('#ride');b.hidden=mode!=='play'||insideCastle||(!riding&&Math.hypot(player.x-mount.x,player.z-mount.z)>=2.4);b.textContent=riding?'🐴 Descendre':'🐴 Monter';}
+function drawMount(){place(models.pony,riding?player.x:mount.x,riding?player.y:0,riding?player.z:mount.z,riding?player.angle:mount.yaw,1.25)}
 function greet(){
   const near=villagers.find(v=>Math.hypot(v.x-player.x,v.z-player.z)<2.35);
   if(!near){lastVisitor=null;return}
@@ -381,13 +384,14 @@ function drawRoyalQuest(){
   for(const [i,[x,z]] of royalGems.entries()){if(royalTaken.has(i))continue;origin=[x,.65+.12*Math.sin(t*3+i),z];angle=t*1.6;gem(0,0,0,.32,.55,['#e85e9e','#72c9e8','#a986e2'][i]);origin=[0,0,0];angle=0}
 }
 function crossDoor(entering){
+  if(riding){mount.x=player.x;mount.z=player.z;mount.yaw=player.angle;riding=false;}
   insideCastle=entering;
   player.x=0;player.z=entering?4.10:-12.25;
   player.angle=entering?Math.PI:0;player.y=0;player.vy=0;
   camX=player.x;camZ=player.z;
   canvas.style.filter='';
   clockPhase=-1;
-  clearInput();moving=false;label();
+  clearInput();moving=false;label();rideUI();
   tell(entering?'👑 Retrouve les trois bijoux du château !':'🌼 Le jardin du château');
   beep(entering?523:659);beep(entering?784:523,.12);
 }
@@ -426,23 +430,24 @@ function clearInput(){keys.clear();joy=[0,0];finger=null;$('#knob').style.transf
 function pause(){if(mode!=='play')return;clearInput();mode='pause';$('h1').innerHTML='Petite <i>pause</i>';$('#caption').textContent='Ton royaume t’attend.';$('#action').textContent='▶ Continuer';$('#panel').hidden=false;$('footer').hidden=true;$('#pause').hidden=true}
 $('#action').onclick=()=>{audioOn();const first=mode==='intro';mode='play';$('#panel').hidden=true;$('footer').hidden=false;$('#pause').hidden=false;label();if(first)tell('✦ Suis les étoiles !')};$('#pause').onclick=pause;onblur=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('#sound').onclick=()=>{audioOn();sound=!sound;$('#sound').textContent=sound?'♫':'♩̸';$('#sound').setAttribute('aria-pressed',sound);$('#sound').setAttribute('aria-label',sound?'Couper le son':'Activer le son');beep(590)};
+$('#ride').onclick=rideAction;
 function jump(){if(mode==='play'&&player.y<=.001){player.vy=5.5;beep(420)}}$('#jump').onclick=jump;
 const stick=$('#stick');function track(e){const b=stick.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dz=e.clientY-b.top-b.height/2,rad=b.width*.35,len=Math.max(rad,Math.hypot(dx,dz));joy=[dx/len,dz/len];$('#knob').style.transform='translate(-50%,-50%) translate('+joy[0]*rad+'px,'+joy[1]*rad+'px)'}
 stick.onpointerdown=e=>{if(finger!==null)return;finger=e.pointerId;stick.setPointerCapture(finger);track(e)};stick.onpointermove=e=>{if(e.pointerId===finger)track(e)};stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===finger)clearInput()};
 const bindings={ArrowUp:[0,-1],z:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],q:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
-onkeydown=e=>{if(mode!=='play')return;if(bindings[e.key]){e.preventDefault();keys.add(e.key)}if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.key==='Escape')pause()};onkeyup=e=>keys.delete(e.key);
+onkeydown=e=>{if(mode!=='play')return;if(bindings[e.key]){e.preventDefault();keys.add(e.key)}if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.key.toLowerCase()==='e'&&!e.repeat)rideAction();if(e.key==='Escape')pause()};onkeyup=e=>keys.delete(e.key);
 function pass(x,z){if(insideCastle)return hallPass(x,z);return Math.abs(x)<23&&Math.abs(z)<21&&!(Math.abs(x)<3.3&&z< -14&&z> -18)&&!obstacles.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.32)}
-function update(dt){let [dx,dz]=joy;for(const key of keys){dx+=bindings[key][0];dz+=bindings[key][1]}const len=Math.max(1,Math.hypot(dx,dz));moving=Math.hypot(dx,dz)>.09;if(moving){player.angle=Math.atan2(dx,dz);const nx=player.x+dx/len*5.4*dt,nz=player.z+dz/len*5.4*dt;if(pass(nx,player.z))player.x=nx;if(pass(player.x,nz))player.z=nz}player.vy-=13*dt;player.y=Math.max(0,player.y+player.vy*dt);if(!player.y)player.vy=0;
+function update(dt){let [dx,dz]=joy;for(const key of keys){dx+=bindings[key][0];dz+=bindings[key][1]}const len=Math.max(1,Math.hypot(dx,dz));moving=Math.hypot(dx,dz)>.09;if(moving){player.angle=Math.atan2(dx,dz);const speed=riding?7.2:5.4;const nx=player.x+dx/len*speed*dt,nz=player.z+dz/len*speed*dt;if(pass(nx,player.z))player.x=nx;if(pass(player.x,nz))player.z=nz}player.vy-=13*dt;player.y=Math.max(0,player.y+player.vy*dt);if(!player.y)player.vy=0;
 if(!insideCastle&&dz<0&&Math.abs(player.x)<.94&&player.z< -13.52){crossDoor(true);return}
 if(insideCastle&&dz>0&&Math.abs(player.x)<1.20&&player.z>5.73){crossDoor(false);return}
 if(!insideCastle){
 locations.forEach(([x,z],i)=>{if(taken.has(i)||Math.hypot(x-player.x,z-player.z)>1.05)return;taken.add(i);try{localStorage.setItem('lila-stars-3d',JSON.stringify([...taken]))}catch{}label();beep(660);beep(880,.1);if(taken.size===10){tell('Bravo Lila ! Les dix étoiles brillent !');beep(1046,.2)}});
 activities(dt);greet();}else royalQuest();
-const follow=1-Math.exp(-7*dt);camX+=(player.x-camX)*follow;camZ+=(player.z-camZ)*follow}
-function princess(){origin=[player.x,player.y+(moving&&mode==='play'?.045*Math.abs(Math.sin(t*10)):0),player.z];angle=player.angle;
+rideUI();const follow=1-Math.exp(-7*dt);camX+=(player.x-camX)*follow;camZ+=(player.z-camZ)*follow}
+function princess(){origin=[player.x,player.y+(riding?1.33:0)+(moving&&mode==='play'?.045*Math.abs(Math.sin(t*10)):0),player.z];angle=player.angle;
 const satin='#eea5ba',gold='#ffdc94',hair='#513637',ruby='#ca487b';
 for(const sign of [-1,1]){
-  box(sign*.15,.05,sign*(moving?.08*Math.sin(t*10):0),.19,.26,.29,'#d5bc9e');
+  if(!riding)box(sign*.15,.05,sign*(moving?.08*Math.sin(t*10):0),.19,.26,.29,'#d5bc9e');
   gem(sign*.38,.75,0,.14,.40,'#f5c5a6');
   gem(sign*.34,1.02,0,.19,.31,satin);
 }
@@ -477,6 +482,6 @@ function drawStars(){locations.forEach(([x,z],i)=>{if(taken.has(i))return;origin
 function draw(buffer,count){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(color,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,count)}
 function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;if(mode!=='pause')t+=dt;if(mode==='play')update(dt);if(t>noticeUntil)$('#notice').hidden=true;const dpr=Math.min(devicePixelRatio||1,1.6),w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}if(gl){gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
 const intro=mode==='intro',eye=intro?[4+Math.sin(t*.1)*1.6,9,24]:[camX,6.2,camZ+8.6],target=intro?[0,1,-7]:[camX,1,camZ-1.5],v=eye.map((n,i)=>n-target[i]),back=v.map(n=>n/Math.hypot(...v)),len=Math.hypot(back[0],back[2]),side=[back[2]/len,0,-back[0]/len],up=[-back[1]*back[0]/len,len,-back[1]*back[2]/len];if(gl){for(const [k,a] of Object.entries({eye,back,side,up}))gl.uniform3fv(u[k],a);gl.uniform2f(u.lens,1.66*h/w,1.66);draw(insideCastle?hallBuffer:landscape,insideCastle?hallCount:worldCount)}
-mesh=[];tube(player.x,.07,player.z,.47,.47,.007,'#789f7c',12,.72);princess();if(!insideCastle){drawStars();drawLife(t);renderActivities();}else drawRoyalQuest();if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,actors);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.DYNAMIC_DRAW);draw(actors,mesh.length/6)}else paint((insideCastle?hallFaces:staticFaces).concat(faces(mesh)),eye,side,up,back,w,h);requestAnimationFrame(frame)}requestAnimationFrame(frame)
+mesh=[];tube(player.x,.07,player.z,.47,.47,.007,'#789f7c',12,.72);princess();if(!insideCastle){drawStars();drawLife(t);drawMount();renderActivities();}else drawRoyalQuest();if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,actors);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.DYNAMIC_DRAW);draw(actors,mesh.length/6)}else paint((insideCastle?hallFaces:staticFaces).concat(faces(mesh)),eye,side,up,back,w,h);requestAnimationFrame(frame)}requestAnimationFrame(frame)
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
